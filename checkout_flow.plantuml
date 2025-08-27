@@ -1,0 +1,34 @@
+@startuml
+autonumber
+skinparam BoxPadding 10
+skinparam ParticipantPadding 8
+skinparam sequenceMessageAlign center
+
+title Payment Gateway Checkout Flow
+
+'==================== Lanes ====================
+box "Merchant" #E6F2FF
+  actor "User" as U
+  participant "Frontend" as MFE
+  participant "Backend (API + Payments)" as MBE
+  database "DB" as DB
+end box
+
+box "Payment Gateway" #E9FBE6
+  participant "Hosted Checkout Page (FE)" as PGFE
+  participant "Gateway API (BE)" as PGAPI
+end box
+
+'==================== Happy Path ====================
+U -> MFE: Click Pay
+MFE -> MBE: POST /payments/session {cartId, currency}
+MBE -> DB: Create Order (PENDING)
+MBE -> PGAPI: Create session/intent {amount, currency, orderRef}
+PGAPI --> MBE: Checkout Session
+MBE --> MFE: {orderId, redirectUrl}
+
+MFE -> PGFE: Open redirectUrl (checkout)
+PGFE -> PGAPI: Fetch session details
+PGAPI --> PGFE: Session details
+
+@enduml
